@@ -7,26 +7,79 @@ from fastapi import FastAPI, HTTPException
 from openai import OpenAI
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from sgr import PROVIDER_SCHEMA, SGRFailure, SGRResponse, analyze as sgr_analyze
+
 # GigaChat
 AUTH_KEY = os.environ["GIGACHAT_AUTH_KEY"] 
 SCOPE = os.getenv("GIGACHAT_SCOPE", "GIGACHAT_API_PERS")
 MODEL = os.getenv("LLM_MODEL", "GigaChat-2-Max")
 BASE_URL = os.getenv("LLM_BASE_URL", "https://api.giga.chat/v1")
 OAUTH_URL = "https://ngw.devices.sberbank.ru:9443/api/v2/oauth"
+
 CA_BUNDLE = os.getenv("GIGACHAT_CA_BUNDLE")
 VERIFY = CA_BUNDLE if CA_BUNDLE else False
+
 http_client = httpx.Client(verify=VERIFY, timeout=60)
 _token = {"value": None, "expires_at": 0.0}
 
-SYSTEM_PROMPT = (
-    "Ты финансовый аналитик. Проанализируй переданный текст с финансовыми данными. "
-    "Для каждого ключевого числа или расчёта пересчитай значение самостоятельно "
-    "и сравни с заявленным. Отвечай только JSON по заданной схеме."
+ROLE = "Ты финансовый аналитик, который проверяет расчёты в отчётах."
+
+GOAL = (
+    "Цель: найти арифметические ошибки в финансовом тексте.\n"
+    "Задачи: найти в тексте числа и расчётные утверждения; пересчитать каждое "
+    "утверждение самостоятельно; сравнить пересчёт с заявленным значением; вынести вердикт."
 )
 
+CONTEXT = (
+    "Результат читает аналитик перед отправкой отчёта. Ошибка, которую ты пропустишь, "
+    "попадёт в итоговый документ. Тексты короткие, на русском языке. Суммы могут быть "
+    "в рублях или в тысячах и миллионах рублей, единицы указаны в тексте."
+)
+
+INSTRUCTIONS = (
+    "1. Считай только по числам из текста, не придумывай новых.\n"
+    "2. Каждое расчётное утверждение (сумма, разность, произведение, процент) проверяй отдельно.\n"
+    "3. Для каждого утверждения укажи число из текста и результат своего пересчёта.\n"
+    "4. Если число совпадает с пересчётом с учётом округления, считай его верным.\n"
+    "5. Если в тексте нет расчётных утверждений, не создавай проверок.\n"
+    "6. Пиши коротко и по делу."
+)
+
+WORK_ORDER = (
+    "Шаг 1. Выпиши все числа из текста.\n"
+    "Шаг 2. Определи, какие из них исходные данные, а какие результат расчёта.\n"
+    "Шаг 3. Для каждого результата расчёта выполни пересчёт по исходным данным.\n"
+    "Шаг 4. Сравни пересчёт с заявленным значением.\n"
+    "Шаг 5. Заполни ответ по формату."
+)
+
+OUTPUT_FORMAT = (
+    "Ответ в формате JSON с полями:\n"
+    "- summary: одно предложение с общим выводом;\n"
+    "- checks: список проверок, в каждой claim (проверяемое утверждение своими словами), "
+    "stated_value (число из текста), recalculated_value (твой пересчёт), "
+    "is_correct (true или false), comment (одно предложение с расчётом);\n"
+    "- all_numbers_correct: true, если все проверки верны или проверок нет, иначе false."
+)
+
+SYSTEM_PROMPT = "\n\n".join(
+    f"### {title}\n{body}"
+    for title, body in [
+        ("РОЛЬ", ROLE),
+        ("ЦЕЛЬ И ЗАДАЧИ", GOAL),
+        ("КОНТЕКСТ", CONTEXT),
+        ("ИНСТРУКЦИИ", INSTRUCTIONS),
+        ("ПОРЯДОК РАБОТЫ", WORK_ORDER),
+        ("ФОРМАТ ОТВЕТА", OUTPUT_FORMAT),
+    ]
+)
+
+USER_PROMPT_TEMPLATE = "Текст отчёта для проверки:\n<текст>\n{text}\n</текст>"
+
 app = FastAPI(title="Financial Analyst with Number Verification")
+
+
 def get_token() -> str:
-    """Access token GigaChat живёт ~30 минут, поэтому обновляем его по необходимости."""
     if _token["value"] and time.time() < _token["expires_at"] - 60:
         return _token["value"]
     r = http_client.post(
@@ -67,7 +120,6 @@ class AnalysisResult(BaseModel):
 
 
 def inline_refs(schema: dict) -> dict:
-    """Разворачивает $defs/$ref, чтобы схема была плоской."""
     defs = schema.pop("$defs", {})
 
     def walk(node):
@@ -109,12 +161,34 @@ def analyze(req: AnalyzeRequest) -> AnalysisResult:
             temperature=req.temperature,
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": req.text},
+                {"role": "user", "content": USER_PROMPT_TEMPLATE.format(text=req.text)},
             ],
             response_format={"type": "json_schema", "schema": SCHEMA, "strict": True},
         )
         return AnalysisResult.model_validate_json(response.choices[0].message.content)
     except ValidationError as e:
         raise HTTPException(status_code=502, detail=f"Модель вернула невалидный JSON: {e}")
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Ошибка обращения к LLM: {e}")
+
+
+@app.post("/analyze_sgr", response_model=SGRResponse)
+def analyze_sgr(req: AnalyzeRequest) -> SGRResponse:
+    client = OpenAI(base_url=BASE_URL, api_key=get_token(), http_client=http_client,
+                    timeout=45, max_retries=0)
+
+    def call_model(messages: list[dict]) -> str:
+        response = client.chat.completions.create(
+            model=MODEL,
+            temperature=req.temperature,
+            messages=messages,
+            response_format={"type": "json_schema", "schema": PROVIDER_SCHEMA, "strict": True},
+        )
+        return response.choices[0].message.content or ""
+
+    try:
+        return sgr_analyze(req.text, call_model)
+    except SGRFailure as e:
+        raise HTTPException(status_code=502, detail=f"Ответ модели не прошёл проверку схемы: {e}")
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"Ошибка обращения к LLM: {e}")
