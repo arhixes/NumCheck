@@ -6,8 +6,10 @@ from typing import Callable, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from knowledge import context_block, retrieve
+
 AUDIT_LOG_PATH = "sgr_audit.jsonl"
-MAX_ATTEMPTS = 2
+MAX_ATTEMPTS = 2 
 
 Unit = Literal["rub", "thousand_rub", "million_rub", "percent", "pieces", "none"]
 ClaimType = Literal["sum", "difference", "product", "percent_of", "percent_change", "other"]
@@ -18,7 +20,6 @@ def numbers_close(a: float, b: float) -> bool:
     return abs(a - b) <= 0.01 * abs(b) + 0.005
 
 class Fact(BaseModel):
-    """шаг 1. Число, найденное в тексте"""
     model_config = ConfigDict(extra="forbid")
     quote: str = Field(description="Точная цитата из текста, где встречается число")
     meaning: str = Field(description="Что обозначает число, например «выручка» или «рост расходов»")
@@ -27,10 +28,13 @@ class Fact(BaseModel):
 
 
 class Claim(BaseModel):
-    """шаг 2. расчетное утверждение из текста и его проверка"""
     model_config = ConfigDict(extra="forbid")
     statement: str = Field(description="Проверяемое утверждение своими словами")
     claim_type: ClaimType = Field(description="Тип расчёта")
+    source: str = Field(
+        description="id записи справки, на которую опирается пересчёт (например, percent_change), "
+                    "или none, если справка не использовалась"
+    )
     stated_value: float = Field(description="Результат, который заявлен в тексте")
     expression: str = Field(
         description="Выражение для пересчёта только из чисел текста и знаков + - * / и скобок, "
@@ -54,7 +58,6 @@ class Claim(BaseModel):
 
 
 class SGRReport(BaseModel):
-    """порядок полей задаёт порядок шагов"""
     model_config = ConfigDict(extra="forbid")
     text_kind: TextKind = Field(
         description="Шаг 0. Маршрут: has_calculations, если в тексте есть расчётные утверждения "
@@ -81,12 +84,12 @@ class SGRReport(BaseModel):
             raise ValueError("all_numbers_correct не согласуется с is_correct в claims")
         return self
 
-
-# Схема для провайдера
 _DROP_FOR_PROVIDER = {"title", "additionalProperties", "minItems", "maxItems"}
 
 
 def _flatten(schema: dict) -> dict:
+    """Разворачивает $ref и убирает ключи, которые провайдеру не нужны.
+    Ограничения по длине списков остаются в Pydantic и проверяются у нас."""
     defs = schema.pop("$defs", {})
 
     def walk(node):
@@ -114,19 +117,18 @@ SYSTEM_PROMPT = (
 )
 
 
-def build_messages(text: str) -> list[dict]:
+def build_messages(text: str, context: str = "") -> list[dict]:
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": f"Текст отчёта для проверки:\n<текст>\n{text}\n</текст>"},
+        {"role": "user", "content": f"Текст отчёта для проверки:\n<текст>\n{text}\n</текст>{context}"},
     ]
 
 
-# повторный пересчет кодом
+# ---------- Аудит: повторный пересчёт кодом ----------
 _OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
 
 
 def safe_eval(expression: str) -> float | None:
-    """Считает простое арифметическое выражение. Возвращает None, если выражение недопустимо."""
     cleaned = expression.replace("−", "-").replace("×", "*").replace("÷", "/").replace(",", ".")
     try:
         tree = ast.parse(cleaned.strip(), mode="eval")
@@ -168,14 +170,29 @@ class AuditInfo(BaseModel):
     final_all_numbers_correct: bool
 
 
+class RetrievedItem(BaseModel):
+    id: str
+    title: str
+    score: float
+    valid_from: str | None
+    valid_to: str | None
+    source: str | None
+
+
 class SGRResponse(BaseModel):
     report: SGRReport
     audit: AuditInfo
+    retrieved: list[RetrievedItem]
 
 
-def build_audit(report: SGRReport, attempts: int) -> AuditInfo:
+def build_audit(report: SGRReport, attempts: int, retrieved_ids: set[str] | None = None) -> AuditInfo:
     claim_audits, discrepancies, final_flags = [], [], []
+    allowed_sources = {"none"} | (retrieved_ids or set())
     for claim in report.claims:
+        if claim.source not in allowed_sources:
+            discrepancies.append(
+                f"Утверждение «{claim.statement}» ссылается на «{claim.source}», такой записи нет среди найденных"
+            )
         code_value = safe_eval(claim.expression)
         matches = None if code_value is None else numbers_close(code_value, claim.recalculated_value)
         verdict_by_code = None if code_value is None else numbers_close(claim.stated_value, code_value)
@@ -191,6 +208,7 @@ def build_audit(report: SGRReport, attempts: int) -> AuditInfo:
             model_recalculated=claim.recalculated_value, code_recalculated=code_value,
             matches_model=matches, verdict_by_code=verdict_by_code,
         ))
+        # где код смог пересчитать, итоговый вердикт берём у него
         final_flags.append(claim.is_correct if verdict_by_code is None else verdict_by_code)
     return AuditInfo(attempts=attempts, claims=claim_audits, discrepancies=discrepancies,
                      final_all_numbers_correct=all(final_flags))
@@ -209,9 +227,11 @@ def _log(record: dict, path: str) -> None:
 
 
 def analyze(text: str, call_model: Callable[[list[dict]], str],
-            log_path: str = AUDIT_LOG_PATH) -> SGRResponse:
-    """call_model получает сообщения и возвращает JSON-строку от модели."""
-    messages = build_messages(text)
+            log_path: str = AUDIT_LOG_PATH, use_retrieval: bool = True) -> SGRResponse:
+    hits = retrieve(text) if use_retrieval else []
+    retrieved = [RetrievedItem(id=h.id, title=h.title, score=h.score, valid_from=h.valid_from,
+                               valid_to=h.valid_to, source=h.source) for h in hits]
+    messages = build_messages(text, context_block(hits))
     attempts, report, problems = [], None, ""
     for number in range(1, MAX_ATTEMPTS + 1):
         raw = call_model(messages)
@@ -232,9 +252,12 @@ def analyze(text: str, call_model: Callable[[list[dict]], str],
             ]
 
     if report is None:
-        _log({"input": text, "attempts": attempts, "result": None}, log_path)
+        _log({"input": text, "retrieved": [r.id for r in retrieved], "attempts": attempts, "result": None},
+             log_path)
         raise SGRFailure(problems)
 
-    response = SGRResponse(report=report, audit=build_audit(report, attempts=len(attempts)))
-    _log({"input": text, "attempts": attempts, "result": response.model_dump()}, log_path)
+    audit = build_audit(report, attempts=len(attempts), retrieved_ids={r.id for r in retrieved})
+    response = SGRResponse(report=report, audit=audit, retrieved=retrieved)
+    _log({"input": text, "retrieved": [r.id for r in retrieved], "attempts": attempts,
+          "result": response.model_dump()}, log_path)
     return response

@@ -7,21 +7,19 @@ from fastapi import FastAPI, HTTPException
 from openai import OpenAI
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from knowledge import context_block, retrieve
 from sgr import PROVIDER_SCHEMA, SGRFailure, SGRResponse, analyze as sgr_analyze
 
-# GigaChat
-AUTH_KEY = os.environ["GIGACHAT_AUTH_KEY"] 
+AUTH_KEY = os.environ["GIGACHAT_AUTH_KEY"]
 SCOPE = os.getenv("GIGACHAT_SCOPE", "GIGACHAT_API_PERS")
 MODEL = os.getenv("LLM_MODEL", "GigaChat-2-Max")
 BASE_URL = os.getenv("LLM_BASE_URL", "https://api.giga.chat/v1")
 OAUTH_URL = "https://ngw.devices.sberbank.ru:9443/api/v2/oauth"
-
 CA_BUNDLE = os.getenv("GIGACHAT_CA_BUNDLE")
 VERIFY = CA_BUNDLE if CA_BUNDLE else False
 
 http_client = httpx.Client(verify=VERIFY, timeout=60)
 _token = {"value": None, "expires_at": 0.0}
-
 ROLE = "Ты финансовый аналитик, который проверяет расчёты в отчётах."
 
 GOAL = (
@@ -95,7 +93,7 @@ def get_token() -> str:
     r.raise_for_status()
     data = r.json()
     _token["value"] = data["access_token"]
-    _token["expires_at"] = data["expires_at"] / 1000
+    _token["expires_at"] = data["expires_at"] / 1000  # в ответе миллисекунды
     return _token["value"]
 
 class AnalyzeRequest(BaseModel):
@@ -161,7 +159,8 @@ def analyze(req: AnalyzeRequest) -> AnalysisResult:
             temperature=req.temperature,
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": USER_PROMPT_TEMPLATE.format(text=req.text)},
+                {"role": "user",
+                 "content": USER_PROMPT_TEMPLATE.format(text=req.text) + context_block(retrieve(req.text))},
             ],
             response_format={"type": "json_schema", "schema": SCHEMA, "strict": True},
         )
