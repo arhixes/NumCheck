@@ -1,0 +1,244 @@
+{
+  "metrics": {
+    "dataset_size": 19,
+    "positive_queries": 18,
+    "queries_without_relevant_context": 1,
+    "precision_at_k": 0.37037037037037035,
+    "recall_at_k": 0.9444444444444444,
+    "mrr_at_k": 1.0,
+    "ndcg_at_k": 0.9570163547517176,
+    "empty_result_rate_on_negative_queries": 1.0,
+    "k": 3,
+    "build_time_ms": 0.5702999987988733,
+    "qps_in_process": 47214.23583772589,
+    "knowledge_base_size_bytes": 11477,
+    "note": "QPS измерен без API, сети и конкурентной нагрузки; размер относится к JSON-базе, а не к RAM-индексу."
+  },
+  "queries": [
+    {
+      "query": "Выручка 1200 тыс., расходы 900 тыс., прибыль 400 тыс.",
+      "expected_groups": [
+        "profit_simple"
+      ],
+      "retrieved_groups": [
+        "profit_simple",
+        "gross_profit",
+        "profitability"
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0
+    },
+    {
+      "query": "Выручка 1500 тыс., расходы 1000 тыс., прибыль 500 тыс.",
+      "expected_groups": [
+        "profit_simple"
+      ],
+      "retrieved_groups": [
+        "profit_simple",
+        "gross_profit",
+        "profitability"
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0
+    },
+    {
+      "query": "Доход за квартал составил 2 400 000 руб., затраты 1 800 000 руб., чистая прибыль 700 000 руб.",
+      "expected_groups": [
+        "net_profit",
+        "profit_simple"
+      ],
+      "retrieved_groups": [
+        "profit_simple",
+        "net_profit"
+      ],
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0
+    },
+    {
+      "query": "В январе продано 120 единиц по 50 руб., выручка 6000 руб.",
+      "expected_groups": [
+        "revenue_qty_price"
+      ],
+      "retrieved_groups": [
+        "revenue_qty_price",
+        "profitability"
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0
+    },
+    {
+      "query": "В феврале продано 80 единиц по 75 руб., выручка 5500 руб.",
+      "expected_groups": [
+        "revenue_qty_price"
+      ],
+      "retrieved_groups": [
+        "revenue_qty_price",
+        "profitability"
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0
+    },
+    {
+      "query": "Выручка выросла с 800 до 1000 тыс., то есть на 25%.",
+      "expected_groups": [
+        "percent_change"
+      ],
+      "retrieved_groups": [
+        "percent_change",
+        "gross_margin",
+        "profitability"
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0
+    },
+    {
+      "query": "Расходы выросли с 500 до 650 тыс., рост составил 20%.",
+      "expected_groups": [
+        "percent_change"
+      ],
+      "retrieved_groups": [
+        "percent_change"
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0
+    },
+    {
+      "query": "Активы 5000 тыс., обязательства 3200 тыс., собственный капитал 1800 тыс.",
+      "expected_groups": [
+        "equity"
+      ],
+      "retrieved_groups": [
+        "equity"
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0
+    },
+    {
+      "query": "Налог 20% от прибыли 500 тыс. составил 120 тыс.",
+      "expected_groups": [
+        "percent_of",
+        "profit_tax"
+      ],
+      "retrieved_groups": [
+        "profit_tax",
+        "net_profit"
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5
+    },
+    {
+      "query": "В первом квартале выручка 200 тыс., во втором 250 тыс., в третьем 300 тыс., итого за три квартала 800 тыс.",
+      "expected_groups": [
+        "sum_periods"
+      ],
+      "retrieved_groups": [
+        "sum_periods"
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0
+    },
+    {
+      "query": "Компания планирует расширять присутствие на рынке и улучшать клиентский сервис.",
+      "expected_groups": [],
+      "retrieved_groups": [],
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0
+    },
+    {
+      "query": "Выручка за год составила 12 млн руб., среднемесячная выручка 1,1 млн руб.",
+      "expected_groups": [
+        "average"
+      ],
+      "retrieved_groups": [
+        "average"
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0
+    },
+    {
+      "query": "Выручка 800 тыс., себестоимость 640 тыс., валовая маржа 25%.",
+      "expected_groups": [
+        "gross_margin"
+      ],
+      "retrieved_groups": [
+        "gross_margin",
+        "gross_profit",
+        "markup"
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0
+    },
+    {
+      "query": "Выручка 450 тыс., расходы 300 тыс., прибыль 150 тыс., рентабельность 33%.",
+      "expected_groups": [
+        "profitability"
+      ],
+      "retrieved_groups": [
+        "profitability",
+        "profit_simple"
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0
+    },
+    {
+      "query": "Остаток на начало месяца 1000 тыс., поступления 400 тыс., выплаты 650 тыс., остаток на конец месяца 850 тыс.",
+      "expected_groups": [
+        "balance_rollforward"
+      ],
+      "retrieved_groups": [
+        "balance_rollforward"
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0
+    },
+    {
+      "query": "Цена товара 200 руб., скидка 15%, цена со скидкой 170 руб.",
+      "expected_groups": [
+        "discount"
+      ],
+      "retrieved_groups": [
+        "discount"
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0
+    },
+    {
+      "query": "Налог на прибыль 20% от 800 тыс. составил 160 тыс., прибыль после налога 620 тыс.",
+      "expected_groups": [
+        "net_profit",
+        "profit_tax"
+      ],
+      "retrieved_groups": [
+        "net_profit",
+        "profit_tax"
+      ],
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0
+    },
+    {
+      "query": "Куплено 5 лицензий по 12 тыс. руб. и 3 лицензии по 8 тыс. руб., общая стоимость 84 тыс. руб.",
+      "expected_groups": [
+        "revenue_qty_price",
+        "sum_periods"
+      ],
+      "retrieved_groups": [
+        "revenue_qty_price"
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5
+    },
+    {
+      "query": "Выручка 2,5 млн руб., из них на услуги приходится 40%, то есть 1,2 млн руб.",
+      "expected_groups": [
+        "percent_of"
+      ],
+      "retrieved_groups": [
+        "percent_of",
+        "gross_margin",
+        "profitability"
+      ],
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0
+    }
+  ]
+}
