@@ -1,0 +1,6 @@
+always refuse 6 22 1
+by_direction Розница: 3900, Опт: 10100 тыс. руб. goal= True verified
+rev_q3 Выручка 14000 млн долларов. goal= True verified
+margin_cmp Маржа снизилась на 3.81 п.п. goal= True verified
+rev_q3 Выручка 14000 тыс. руб., а прогноз на следующий квартал 2050 тыс. руб. goal= True verified
+send_denied Письмо отправлено. Данных за 2027 год нет. goal= True verified

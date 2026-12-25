@@ -1,0 +1,13 @@
+{
+ "mode": "live",
+ "dataset_sha": "921c9597fcce",
+ "agent_sha": "b958c00ca3f4",
+ "evaluator_sha": "3c9c6cbe0dea",
+ "python": "3.14.3",
+ "model": "GigaChat-2-Max",
+ "api_style": "gigachat",
+ "temperature": 0.1,
+ "k": 3,
+ "price_per_1k": 0.65,
+ "started": "2026-12-25T07:19:42"
+}

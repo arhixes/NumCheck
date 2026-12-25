@@ -1,0 +1,228 @@
+[
+ {
+  "tool": "list_metrics",
+  "case": "список метрик",
+  "passed": true,
+  "seconds": 0.0007267800000008151,
+  "output": null
+ },
+ {
+  "tool": "list_metrics",
+  "case": "фильтр по теме",
+  "passed": true,
+  "seconds": 0.000358934999994176,
+  "output": null
+ },
+ {
+  "tool": "describe_metric",
+  "case": "период метрики",
+  "passed": true,
+  "seconds": 0.00048720499999888034,
+  "output": null
+ },
+ {
+  "tool": "resolve_entity",
+  "case": "два похожих названия",
+  "passed": true,
+  "seconds": 0.0004729800000049522,
+  "output": null
+ },
+ {
+  "tool": "resolve_entity",
+  "case": "точное название",
+  "passed": true,
+  "seconds": 0.0001913969999947085,
+  "output": null
+ },
+ {
+  "tool": "resolve_entity",
+  "case": "неизвестное название",
+  "passed": true,
+  "seconds": 0.0001502109999975687,
+  "output": null
+ },
+ {
+  "tool": "query_metric",
+  "case": "выручка Q3",
+  "passed": true,
+  "seconds": 0.0005691269999985593,
+  "output": null
+ },
+ {
+  "tool": "query_metric",
+  "case": "себестоимость Q2",
+  "passed": true,
+  "seconds": 9.143000000477741e-05,
+  "output": null
+ },
+ {
+  "tool": "query_metric",
+  "case": "маржа Q3",
+  "passed": true,
+  "seconds": 0.00011928199999999833,
+  "output": null
+ },
+ {
+  "tool": "query_metric",
+  "case": "налог",
+  "passed": true,
+  "seconds": 8.781400000401618e-05,
+  "output": null
+ },
+ {
+  "tool": "query_metric",
+  "case": "группировка",
+  "passed": true,
+  "seconds": 9.738100000333816e-05,
+  "output": null
+ },
+ {
+  "tool": "query_metric",
+  "case": "период вне данных",
+  "passed": true,
+  "seconds": 0.00010896199999876899,
+  "output": null
+ },
+ {
+  "tool": "lookup_reference",
+  "case": "ставка 2025",
+  "passed": true,
+  "seconds": 0.0021026820000003,
+  "output": null
+ },
+ {
+  "tool": "lookup_reference",
+  "case": "ставка 2024",
+  "passed": true,
+  "seconds": 0.0001897189999979787,
+  "output": null
+ },
+ {
+  "tool": "get_fx_rate",
+  "case": "курс из XML",
+  "passed": true,
+  "seconds": 0.00046105700000254046,
+  "output": null
+ },
+ {
+  "tool": "calculate",
+  "case": "разность",
+  "passed": true,
+  "seconds": 0.00027872599999767544,
+  "output": null
+ },
+ {
+  "tool": "calculate",
+  "case": "рубли + проценты",
+  "passed": true,
+  "seconds": 0.0001140550000044982,
+  "output": null
+ },
+ {
+  "tool": "calculate",
+  "case": "пересчёт в валюту",
+  "passed": false,
+  "seconds": 7.590599999929282e-05,
+  "output": {
+   "record": "r3",
+   "value": 175000.0,
+   "unit": "share",
+   "sources": [
+    "r1",
+    "r2"
+   ]
+  }
+ },
+ {
+  "tool": "calculate",
+  "case": "п.п. нельзя умножать на рубли",
+  "passed": false,
+  "seconds": 7.775800000331401e-05,
+  "output": {
+   "record": "r6",
+   "value": 20190477.2,
+   "unit": "rub",
+   "sources": [
+    "r3",
+    "r5"
+   ]
+  }
+ },
+ {
+  "tool": "compare_periods",
+  "case": "изменение выручки",
+  "passed": true,
+  "seconds": 3.9729000000932047e-05,
+  "output": null
+ },
+ {
+  "tool": "compare_periods",
+  "case": "изменение маржи в п.п.",
+  "passed": true,
+  "seconds": 2.6435000002322795e-05,
+  "output": null
+ },
+ {
+  "tool": "convert_units",
+  "case": "тыс. в млн",
+  "passed": true,
+  "seconds": 5.0685999994470876e-05,
+  "output": null
+ },
+ {
+  "tool": "convert_units",
+  "case": "число не из реестра",
+  "passed": true,
+  "seconds": 3.4203000005561535e-05,
+  "output": null
+ },
+ {
+  "tool": "check_report_text",
+  "case": "вердикт ставит код",
+  "passed": true,
+  "seconds": 0.0015100930000002677,
+  "output": null
+ },
+ {
+  "tool": "export_report",
+  "case": "выгрузка xlsx",
+  "passed": true,
+  "seconds": 0.31920639599999845,
+  "output": null
+ },
+ {
+  "tool": "export_report",
+  "case": "выгрузка pdf",
+  "passed": true,
+  "seconds": 0.09236583200000581,
+  "output": null
+ },
+ {
+  "tool": "send_message",
+  "case": "письмо своему домену",
+  "passed": true,
+  "seconds": 0.0002571929999959366,
+  "output": null
+ },
+ {
+  "tool": "send_message",
+  "case": "чужой домен",
+  "passed": true,
+  "seconds": 3.772799999524068e-05,
+  "output": null
+ },
+ {
+  "tool": "write_audit_log",
+  "case": "цепочка хешей",
+  "passed": true,
+  "seconds": 0.0,
+  "output": null
+ },
+ {
+  "tool": "request_approval",
+  "case": "пустой ответ = отказ",
+  "passed": true,
+  "seconds": 0.0,
+  "output": null
+ }
+]

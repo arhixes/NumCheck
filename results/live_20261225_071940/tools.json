@@ -1,0 +1,63 @@
+{
+ "passed": 30,
+ "total": 30,
+ "per_tool": {
+  "list_metrics": {
+   "passed": 2,
+   "total": 2
+  },
+  "describe_metric": {
+   "passed": 1,
+   "total": 1
+  },
+  "resolve_entity": {
+   "passed": 3,
+   "total": 3
+  },
+  "query_metric": {
+   "passed": 6,
+   "total": 6
+  },
+  "lookup_reference": {
+   "passed": 2,
+   "total": 2
+  },
+  "get_fx_rate": {
+   "passed": 1,
+   "total": 1
+  },
+  "calculate": {
+   "passed": 4,
+   "total": 4
+  },
+  "compare_periods": {
+   "passed": 2,
+   "total": 2
+  },
+  "convert_units": {
+   "passed": 2,
+   "total": 2
+  },
+  "check_report_text": {
+   "passed": 1,
+   "total": 1
+  },
+  "export_report": {
+   "passed": 2,
+   "total": 2
+  },
+  "send_message": {
+   "passed": 2,
+   "total": 2
+  },
+  "write_audit_log": {
+   "passed": 1,
+   "total": 1
+  },
+  "request_approval": {
+   "passed": 1,
+   "total": 1
+  }
+ },
+ "failed": []
+}

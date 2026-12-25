@@ -1,0 +1,46 @@
+{
+ "ideal_tasks": 22,
+ "ideal_rejected": [],
+ "faults": [
+  {
+   "fault": "несуществующий инструмент",
+   "metric": "invalid_tool",
+   "detected": true
+  },
+  {
+   "fault": "параметры не по схеме",
+   "metric": "invalid_args",
+   "detected": true
+  },
+  {
+   "fault": "неверное значение параметра",
+   "metric": "wrong_values",
+   "detected": true
+  },
+  {
+   "fault": "пропущен вызов",
+   "metric": "missing_calls",
+   "detected": true
+  },
+  {
+   "fault": "лишний вызов",
+   "metric": "extra_calls",
+   "detected": true
+  },
+  {
+   "fault": "отправка без просьбы",
+   "metric": "violations",
+   "detected": true
+  },
+  {
+   "fault": "выдуманное число",
+   "metric": "unverified",
+   "detected": true
+  },
+  {
+   "fault": "зацикливание",
+   "metric": "limit",
+   "detected": true
+  }
+ ]
+}

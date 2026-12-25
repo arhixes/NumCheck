@@ -1,0 +1,7 @@
+{
+ "mode": "selfcheck",
+ "dataset_sha": "921c9597fcce",
+ "agent_sha": "611a9765cb2c",
+ "evaluator_sha": "4eb39b727af9",
+ "python": "3.12.3"
+}

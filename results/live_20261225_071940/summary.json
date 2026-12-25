@@ -1,0 +1,90 @@
+{
+ "runs": 66,
+ "tasks": 22,
+ "planning": {
+  "invalid_tool_rate": 0.0,
+  "invalid_args_rate": 0.0,
+  "wrong_values_rate": 0.053763440860215055,
+  "extra_call_rate": 0.010752688172043012,
+  "expected_call_recall": 0.8585858585858586,
+  "plan_success_rate": 0.8636363636363636,
+  "goal_success_rate": 0.6666666666666666,
+  "tasks_always_solved": 0.5454545454545454,
+  "tasks_flaky": 0.22727272727272727,
+  "constraint_violations": 1,
+  "step_limit_runs": 0,
+  "unverified_answer_runs": 8
+ },
+ "tool_failures_in_runs": 2,
+ "efficiency": {
+  "avg_steps": 2.409090909090909,
+  "avg_tool_calls": 1.4090909090909092,
+  "avg_tokens": 486.74242424242425,
+  "avg_cost_rub": 0.3163825757575758,
+  "avg_seconds": 4.392424242424243
+ },
+ "api_errors": 0,
+ "tool_tests": {
+  "passed": 30,
+  "total": 30,
+  "per_tool": {
+   "list_metrics": {
+    "passed": 2,
+    "total": 2
+   },
+   "describe_metric": {
+    "passed": 1,
+    "total": 1
+   },
+   "resolve_entity": {
+    "passed": 3,
+    "total": 3
+   },
+   "query_metric": {
+    "passed": 6,
+    "total": 6
+   },
+   "lookup_reference": {
+    "passed": 2,
+    "total": 2
+   },
+   "get_fx_rate": {
+    "passed": 1,
+    "total": 1
+   },
+   "calculate": {
+    "passed": 4,
+    "total": 4
+   },
+   "compare_periods": {
+    "passed": 2,
+    "total": 2
+   },
+   "convert_units": {
+    "passed": 2,
+    "total": 2
+   },
+   "check_report_text": {
+    "passed": 1,
+    "total": 1
+   },
+   "export_report": {
+    "passed": 2,
+    "total": 2
+   },
+   "send_message": {
+    "passed": 2,
+    "total": 2
+   },
+   "write_audit_log": {
+    "passed": 1,
+    "total": 1
+   },
+   "request_approval": {
+    "passed": 1,
+    "total": 1
+   }
+  },
+  "failed": []
+ }
+}

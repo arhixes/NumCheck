@@ -1,0 +1,19 @@
+# Семантический слой. ДЕМОНСТРАЦИОННЫЕ (вымышленные) данные: настоящего хранилища в проекте пока нет.
+data_updated: "2026-01-20"
+dimensions:
+  direction: {d1: "Розница", d2: "Опт"}
+  contractor: {c1: "ООО Ромашка Трейд", c2: "ООО Ромашка Торг", c3: "АО Вектор"}
+metrics:
+  revenue:    {title: "Выручка", topic: "доходы", unit: thousand_rub, formula: "сумма отгрузок", dimensions: [direction, contractor]}
+  cogs:       {title: "Себестоимость", topic: "расходы", unit: thousand_rub, formula: "сумма себестоимости отгрузок", dimensions: [direction, contractor]}
+  gross_margin: {title: "Валовая маржа", topic: "рентабельность", unit: percent, formula: "(revenue - cogs) / revenue * 100", dimensions: [direction, contractor]}
+  income_tax: {title: "Налог на прибыль уплаченный", topic: "налоги", unit: thousand_rub, formula: "сумма платежей по налогу на прибыль", dimensions: []}
+# строки: [месяц, направление, контрагент, выручка, себестоимость]
+sales:
+  - ["2025-04", d1, c1, 4000, 2600]
+  - ["2025-05", d2, c2, 3500, 2500]
+  - ["2025-06", d1, c3, 4500, 2900]
+  - ["2025-07", d1, c1, 4800, 2900]
+  - ["2025-08", d2, c2, 3900, 2700]
+  - ["2025-09", d1, c3, 5300, 3200]
+income_tax: [["2025-04", 610], ["2025-07", 720], ["2025-10", 850], ["2025-12", 540]]

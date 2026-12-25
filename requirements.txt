@@ -3,3 +3,7 @@ uvicorn
 openai
 httpx
 pydantic
+pyyaml
+openpyxl
+reportlab
+pytest
